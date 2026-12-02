@@ -1,0 +1,98 @@
+{
+  "version": "lace_baseline_v001",
+  "date_asia_taipei": "2026-11-27",
+  "status": "prespecified_before_model_fit",
+  "main_cohort": "main_3556",
+  "sensitivity_cohorts": [
+    "base_2749",
+    "all_4237"
+  ],
+  "prediction_time": "original dischtime",
+  "name": "MIMIC operational four LACE-component ridge logistic regression; not original LACE score or exact Wu reproduction",
+  "L": "inclusive calendar days = discharge_date - admission_date + 1",
+  "A_primary": {
+    "name": "ED_route",
+    "one": "Valid edregtime <= admittime, with edouttime present and edregtime <= edouttime <= dischtime",
+    "zero": "No ED timestamps and administrative type ELECTIVE, SURGICAL SAME DAY ADMISSION, DIRECT EMER., DIRECT OBSERVATION, or AMBULATORY OBSERVATION; coded non-ED route proxy, not absence of acuity",
+    "unknown": "Other missing or contradictory ED evidence; includes URGENT/EW/OBS types without valid ED route"
+  },
+  "A_sensitivity": {
+    "name": "administrative_non_elective",
+    "one_types": [
+      "EW EMER.",
+      "URGENT",
+      "DIRECT EMER."
+    ],
+    "zero_types": [
+      "ELECTIVE",
+      "SURGICAL SAME DAY ADMISSION"
+    ],
+    "observation_types": "Valid same-encounter ED route -> 1; otherwise unknown"
+  },
+  "C": {
+    "mapping": "Pinned MIT-LCP Quan ICD9/10 flags",
+    "score": "1987 disease-only hierarchy, no age_score",
+    "window": "prior discharge in [admittime minus 12 calendar months, admittime); prior dischtime < index admittime; index excluded",
+    "aggregation": "OR disease flags across prior completed encounters then score once; never sum encounter scores",
+    "zero": "zero observed coded burden if no observed qualifying prior encounter; report no-history flag",
+    "availability": "prior discharge used as operational availability proxy, no independently verified coding storetime",
+    "index_sensitivity": "OR prior flags with index diagnosis flags; retrospective-only"
+  },
+  "E": {
+    "main": "overlap-merged completed ED events from transfers in six calendar months before admission, exclude index; source discrepancy flag retained",
+    "sensitivity": "admissions EDregtime proxy",
+    "note": "same-institution observed utilization; no continuous cross-hospital ascertainment or independently verified storetime"
+  },
+  "readmission": {
+    "rule": "non_observation_returns_edge_unknown",
+    "positive": 1,
+    "no_observed_return": 0,
+    "competing_death": 0,
+    "unresolved": null
+  },
+  "mortality": {
+    "rule": "linked_death_main",
+    "positive": 1,
+    "no_linked_death": 0,
+    "unresolved": null,
+    "note": "observed linked mortality, not independently verified survival"
+  },
+  "split": {
+    "unit": "subject_id",
+    "scheme": "SHA256('ECOPD_LACE_v001|'+subject_id), first 8 bytes modulo 10000; <8000 train else test",
+    "ratio": "80/20 approximate",
+    "use_outcome_in_split": false,
+    "reuse_across_cohorts": true
+  },
+  "fit": {
+    "predictor_count": 4,
+    "penalty_C": 1,
+    "max_iter": 200,
+    "tol": 1e-08,
+    "preprocess": "Training-only standardization, complete-case A policy; no imputation of unknown A as zero",
+    "hyperparameter_search": false,
+    "feature_selection": false
+  },
+  "metrics": [
+    "AUROC",
+    "average_precision",
+    "Brier",
+    "calibration_intercept",
+    "calibration_slope",
+    "calibration_bins_5"
+  ],
+  "confidence_interval": {
+    "method": "test-patient cluster percentile bootstrap, no model refitting",
+    "replicates": 500,
+    "seed": 20261127
+  },
+  "scenarios": [
+    "main_primary",
+    "base_primary",
+    "all_primary",
+    "main_C_index_retrospective",
+    "main_A_administrative_paired",
+    "main_E_proxy"
+  ],
+  "privacy": "Raw/row-level feature, split, outcome and prediction files plus trained coefficients remain in GO16 private; export aggregate metrics/code/protocol only"
+}

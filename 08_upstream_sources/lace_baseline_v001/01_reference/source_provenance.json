@@ -1,0 +1,10 @@
+{
+  "commit": "25f6c47ca99bb3b904b704aa4f072850cec6681b",
+  "source_url": "https://github.com/MIT-LCP/mimic-code/blob/25f6c47ca99bb3b904b704aa4f072850cec6681b/mimic-iv/concepts/comorbidity/charlson.sql",
+  "download_date_asia_taipei": "2026-11-27",
+  "sql_sha256": "1a6d13edbef12fad4deec3748d5ac903357233fdcf2ca4bd183db257ca915fb2",
+  "license": "MIT",
+  "license_sha256": "fa5b4187cc5da20dc4f27d76d59c8507d1389a76559b5f56ab48a222d1eb3bb5",
+  "wu_cci_reference": "Glasheen et al 2019 CDMF; not equivalent to this Quan/1987 implementation",
+  "reference_unchanged": true
+}

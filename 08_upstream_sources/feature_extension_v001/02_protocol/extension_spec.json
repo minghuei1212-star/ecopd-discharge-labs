@@ -1,0 +1,143 @@
+{
+  "version": "feature_extension_v001",
+  "date_asia_taipei": "2026-11-28",
+  "status": "frozen_before_source_scans",
+  "preserve": {
+    "all_candidates": 4237,
+    "main_candidates": 3556,
+    "main_people": 2031,
+    "labels": true,
+    "patient_hash_split": true,
+    "legacy_models": true
+  },
+  "time_window": "[max(original admittime, original dischtime minus 48 hours), original dischtime]",
+  "asof": "event time and storetime both <= original dischtime; missing storetime unknown; storetime before event rejected",
+  "labs": {
+    "50862": {
+      "name": "lab_albumin_last48",
+      "unit": "g/dL",
+      "label": "Albumin"
+    },
+    "50882": {
+      "name": "lab_bicarbonate_last48",
+      "unit": "mEq/L",
+      "label": "Bicarbonate"
+    },
+    "50912": {
+      "name": "lab_creatinine_last48",
+      "unit": "mg/dL",
+      "label": "Creatinine"
+    },
+    "50971": {
+      "name": "lab_potassium_last48",
+      "unit": "mEq/L",
+      "label": "Potassium"
+    },
+    "50983": {
+      "name": "lab_sodium_last48",
+      "unit": "mEq/L",
+      "label": "Sodium"
+    },
+    "51006": {
+      "name": "lab_bun_last48",
+      "unit": "mg/dL",
+      "label": "Urea Nitrogen"
+    },
+    "51222": {
+      "name": "lab_hemoglobin_last48",
+      "unit": "g/dL",
+      "label": "Hemoglobin"
+    },
+    "51265": {
+      "name": "lab_platelets_last48",
+      "unit": "K/uL",
+      "label": "Platelet Count"
+    },
+    "51301": {
+      "name": "lab_wbc_last48",
+      "unit": "K/uL",
+      "label": "White Blood Cells"
+    }
+  },
+  "lab_mapping_policy": "Exact primary itemids only, Blood; same-label alternate itemids and unlinked hadm are audited but not merged into primary values; latest usable numeric charttime conflict -> missing",
+  "medications": {
+    "systemic_steroid": {
+      "pattern": "prednisone|prednisolone|methylprednisolone|hydrocortisone|dexamethasone",
+      "routes": [
+        "PO",
+        "ORAL",
+        "IV",
+        "IV PUSH",
+        "IVPB",
+        "IM",
+        "INTRAVENOUS",
+        "INTRAMUSCULAR",
+        "ORAL/NG",
+        "NG",
+        "OG",
+        "PO/NG",
+        "PO/NG/OG"
+      ]
+    },
+    "inhaled_bronchodilator": {
+      "pattern": "albuterol|levalbuterol|ipratropium|tiotropium|salmeterol|formoterol|olodaterol|umeclidinium",
+      "routes": [
+        "IH",
+        "INH",
+        "INHALATION",
+        "NEB",
+        "NEBULIZATION",
+        "RESPIRATORY-INHALATION"
+      ]
+    },
+    "inhaled_corticosteroid": {
+      "pattern": "budesonide|fluticasone|mometasone|beclomethasone",
+      "routes": [
+        "IH",
+        "INH",
+        "INHALATION",
+        "NEB",
+        "NEBULIZATION",
+        "RESPIRATORY-INHALATION"
+      ]
+    }
+  },
+  "medication_policy": "Explicit Administered/Partial Administered/Administered in other location plus matching route detail and positive finite dose_given; Applied requires same positive dose+route; complete_dose_not_given=Yes conflicts -> unknown; no eligible eMAR source record -> all categories unknown; observed eMAR with no category event means only no documented eligible category administration, not verified no treatment Missing/invalid availability or contradictory chronology on a potentially in-window target record keeps that class unknown unless qualifying positive evidence exists.",
+  "respiratory_chart_items": {
+    "220210": {
+      "name": "resp_rr_last48",
+      "unit": "insp/min",
+      "label": "Respiratory Rate"
+    },
+    "223834": {
+      "name": "resp_o2flow_last48",
+      "unit": "L/min",
+      "label": "O2 Flow"
+    },
+    "223835": {
+      "name": "resp_fio2_last48",
+      "unit": "fraction",
+      "label": "Inspired O2 Fraction"
+    },
+    "223849": {
+      "name": "resp_ventmode_last48",
+      "unit": "text",
+      "label": "Ventilator Mode"
+    },
+    "226732": {
+      "name": "resp_device_last48",
+      "unit": "category",
+      "label": "O2 Delivery Device(s)"
+    }
+  },
+  "respiratory_procedure_items": {
+    "225792": "resp_invasive_observed_minutes48",
+    "225794": "resp_niv_observed_minutes48"
+  },
+  "respiratory_policy": "ICU-only source. Missing ICU overlap -> structural unknown. Both chart/store <=t0, correct stay key/time. Procedure requires start/end/store <=t0 and end>start, valid completed status and storetime >= endtime; overlapping intervals clipped to48h union. Zero minutes means no qualifying completed procedure observed within ICU source, never proof no support. Partial ICU window retained as incomplete scope. A potentially overlapping target procedure with unverified timing/completion keeps that duration feature unknown; never fill it by0.",
+  "fio2_policy": "Fixed item semantics: values0.2..1 kept as fraction;20..100 divided100; other values missing; units blank/None/%/percent accepted and conversion audited. No FiO2 imputation from O2 flow.",
+  "modeling": "No refit or evaluation on already viewed holdout in extraction version. Build joined candidate table and quality gates first; any later modeling needs train-only preprocessing/grouped validation, limited predeclared blocks, no selection by old test AUROC.",
+  "privacy": "No raw rows/derived per-index features/identifiers/predictions/model weights leave GO16; only aggregate audits, code, protocol and teaching.",
+  "medication_detail_availability": "emar_detail has no independent storetime; route/dose inherits parent eMAR storetime only as an unverified retrospective proxy. Medication block is not independently certified prospectively available.",
+  "numeric_domain": "All selected laboratory values, respiratory rate and O2 flow must be finite and nonnegative; no data-driven clipping or outlier deletion. Original text must also parse as an exact finite numeric; censored/bound/range text is not treated as an exact valuenum."
+}

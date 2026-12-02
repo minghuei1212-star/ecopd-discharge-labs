@@ -1,0 +1,161 @@
+{
+  "version": "training_cv_v001",
+  "date_asia_taipei": "2026-11-28",
+  "status": "prespecified_before_training_census_and_oof_fit",
+  "prediction_time": "original dischtime",
+  "source_feature_run": "REQUIRED_PRIVATE_REFINEMENT_RUN_ID",
+  "cohort": "main_3556",
+  "training_only": {
+    "fixed_original_split": "ECOPD_LACE_v001 patient SHA scheme; only split=train rows enter census, preprocessing, model, metrics and bootstrap",
+    "previously_viewed_test": "No new predictions, tuning or model scoring for original split=test. Do not call it unseen external validation."
+  },
+  "primary_features": [
+    "L",
+    "A",
+    "C",
+    "E"
+  ],
+  "lab_block": [
+    "lab_creatinine_last48",
+    "lab_hemoglobin_last48",
+    "lab_bicarbonate_last48"
+  ],
+  "med_feature": "med_systemic_steroid_observed48",
+  "outcomes": [
+    "readmission",
+    "mortality"
+  ],
+  "sample_rules": {
+    "common": "main_3556, original split=train, known outcome, all four primary LACE components finite. Unknown A and unknown outcome remain excluded.",
+    "all_training": "No added restriction for labs; missing labs retained for fold-only median+missing indicators.",
+    "emar_known": "Same common rule AND eligible_eMAR48h source count>0 AND primary systemic steroid feature is integer0/1. One fixed paired subgroup for all three eMAR models.",
+    "icu_feasibility": "Common rule AND last48h positive ICU overlap; only report feasibility, no respiratory model this version."
+  },
+  "families": {
+    "all_training": [
+      {
+        "name": "LACE",
+        "features": [
+          "L",
+          "A",
+          "C",
+          "E"
+        ]
+      },
+      {
+        "name": "LACE_LAB3",
+        "features": [
+          "L",
+          "A",
+          "C",
+          "E",
+          "lab_creatinine_last48",
+          "lab_hemoglobin_last48",
+          "lab_bicarbonate_last48"
+        ]
+      }
+    ],
+    "emar_known": [
+      {
+        "name": "LACE",
+        "features": [
+          "L",
+          "A",
+          "C",
+          "E"
+        ]
+      },
+      {
+        "name": "LACE_LAB3",
+        "features": [
+          "L",
+          "A",
+          "C",
+          "E",
+          "lab_creatinine_last48",
+          "lab_hemoglobin_last48",
+          "lab_bicarbonate_last48"
+        ]
+      },
+      {
+        "name": "LACE_LAB3_STEROID",
+        "features": [
+          "L",
+          "A",
+          "C",
+          "E",
+          "lab_creatinine_last48",
+          "lab_hemoglobin_last48",
+          "lab_bicarbonate_last48",
+          "med_systemic_steroid_observed48"
+        ]
+      }
+    ]
+  },
+  "folds": {
+    "n_splits": 5,
+    "scheme": "SHA256('ECOPD_TRAIN_CV_v001|'+subject_id), first8 bytes big-endian modulo5",
+    "outcome_stratification": false,
+    "seed_change_allowed": false,
+    "same_folds_across_families_outcomes": true
+  },
+  "preprocessing": {
+    "new_lab_missing": "Development-fold medians only; append one missingness indicator per LAB3. Never fit imputation on held fold or original test.",
+    "standardization": "Development-fold mean/SD only inside fixed ridge solver.",
+    "primary_A": "No imputation; same complete-primary sample as previous baseline.",
+    "medication": "No imputation; known steroid subgroup fixed before fitting.",
+    "new_med_constant": "If systemic steroid has no0/1 variation in any development fold, block incremental-med model; do not change folds.",
+    "all_missing_new_lab": "Any lab all-missing in a development fold blocks lab-augmented model; no borrowing heldfold values.",
+    "constant_missing_indicator": "Retain fixed column, record flag; not a reason to fail."
+  },
+  "fit": {
+    "model": "ridge logistic regression",
+    "C": 1,
+    "max_iter": 200,
+    "tol": 1e-08,
+    "solver_feature_cap": 16,
+    "hyperparameter_search": false,
+    "feature_selection": false,
+    "nonlinear_transformation": false,
+    "posthoc_recalibration": false
+  },
+  "gates": {
+    "computability": "Both classes and at least one patient per class in every development/held fold; patient disjoint; no duplicated encounter; fold-only observed lab values; all eligible fits must converge.",
+    "conservative_positive_patient_policy": {
+      "minimum_development_positive_people": 20,
+      "minimum_validation_positive_people": 5,
+      "action": "If any fold fails, entire family/outcome is feasibility only; never lower threshold or switch seed.",
+      "interpretation": "Study-specific conservative operational stopping rule; not a published sample-size adequacy formula."
+    }
+  },
+  "evaluation": {
+    "unit": "pooled out-of-fold predictions for original training patients only",
+    "metrics": [
+      "AUROC",
+      "average_precision",
+      "Brier",
+      "fold-specific-training-prevalence null Brier",
+      "joint calibration intercept/slope",
+      "offset-only CITL",
+      "5-bin descriptive calibration"
+    ],
+    "comparisons": "Within identical family/outcome rows, LACE_LAB3 minus LACE; eMAR also LACE_LAB3_STEROID minus LACE_LAB3.",
+    "no_cross_population_gain": "Do not interpret metric differences between all-training and eMAR/ICU subgroups as feature gains.",
+    "paired_uncertainty": {
+      "method": "500 paired patient-cluster percentile bootstrap samples of fixed OOF predictions, identical sampled rows per model",
+      "seed": 20261128,
+      "refit": false,
+      "interpretation": "Conditional descriptive difference intervals only; overlapping CV training fits and model-development uncertainty not captured."
+    },
+    "calibration": "Evaluation only; no OOF fitted calibration coefficients are fed back into predictions."
+  },
+  "limitations": [
+    "Observed same-institution return remains incompletely adjudicated for planned status.",
+    "No-linked-death does not independently verify survival.",
+    "Prior C/E availability and continuous history remain unverified.",
+    "Steroid class uses eMAR detail and potentially pharmacy intended-route proxy; source subgroup conditional.",
+    "Death models exploratory; 83 positive indexes are78 people before CV, not independent events.",
+    "No superiority or clinical utility claim from this development analysis."
+  ],
+  "privacy": "Per-patient rows, folds, predictions, preprocessing parameters and coefficients stay GO16/private; only aggregate metrics/protocol/code/teaching exported."
+}

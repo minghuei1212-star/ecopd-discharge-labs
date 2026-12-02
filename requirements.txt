@@ -1,0 +1,6 @@
+# Historical numerical and tabular analysis environment (Python 3.11.17).
+numpy==2.4.6
+pandas==3.0.6
+
+# Aggregate figures; version recorded for the historical reporting environment.
+matplotlib==3.10.8

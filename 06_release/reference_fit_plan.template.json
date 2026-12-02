@@ -1,0 +1,48 @@
+{
+  "version": "reference_fit_v001",
+  "date_asia_taipei": "2026-11-28",
+  "status": "fixed_after_descriptive_denominators_before_reference_fits_and_before_root_inspected_new_OOF_metrics",
+  "purpose": "Preserve all eight fixed full-development reference models for complete research reconstruction; no winner selection or clinical deployment claim.",
+  "execution_order": "Run this independent CLI only after publication OOF fitting and its independent verification have completed; do not overlap large jobs.",
+  "expected_training_source_rows": 3383,
+  "expected_enriched_training_sha256": null,
+  "expected_analysis_spec_sha256": null,
+  "expected_analysis_source_sha256": {
+    "run_publication_validation.py": "29b091bad14b2fded4555e8d38c70e6b448e821957fffc5d0cf62a858e21d2c7",
+    "cv_evaluation_reference.py": "8fc29e1a5ffb1114dbd36f5615790e055987123c551b0cebd2def9b944939a9a",
+    "run_publication_synthetic_checks.py": "8b1c73e7f610d6ad045aed99a36b53966b02dd1ffe428988471fbdb1a9fb2f6a",
+    "test_publication_validation.py": "d358e3c063e236aef6ea80a480da4ba4d38092d5c17b964bf8416aafbe92fb92",
+    "publication_refit_core.py": "f4bf5bd944eba85d2b9f9b4099430b904ca5c09751a5e03cc96ea3c3510e60e0",
+    "portable_lr.py": "495e44a0f5575093e8f86db8bd226fbbf588b78358f7f2c67ec22a5a7e74b33b"
+  },
+  "expected_samples": {
+    "readmission": {
+      "indexes": 2370,
+      "events": 401,
+      "positive_people": 234
+    },
+    "mortality": {
+      "indexes": 2380,
+      "events": 64,
+      "positive_people": 59
+    }
+  },
+  "sample": "Exact same main3556 symmetric-interior, original split=train, known-outcome, complete LACE sample as the publication OOF primary family, separately for each outcome. No new exclusions or imputation of A.",
+  "models": [
+    "LACE",
+    "LACE_MISSING3",
+    "LACE_VALUES3",
+    "LACE_LAB3"
+  ],
+  "outcomes": [
+    "readmission",
+    "mortality"
+  ],
+  "fit": "All eight fixed models fit on all eligible original-training interior rows for the matching outcome; fixed ridge C1, unpenalized intercept, max_iter200, tol1e-8, same sum-loss plus L2 objective; no weight normalization, feature selection, tuning or recalibration.",
+  "preprocessing": "For each applicable model/outcome, full-development observed laboratory ordinary medians; flags before imputation; full-development filled-feature mean and population SD. Same contemporaneous inputs/units required for later private research scoring. Unknown A refuses scoring.",
+  "no_scoring": "During CLI fitting pass an empty validation matrix. Do not generate apparent predictions/performance, original-test predictions/performance, clinical thresholds or posthoc calibration. Serialization validation re-loads the artifact but does not score a clinical row.",
+  "private_artifact_contents": "Per-feature units/definitions and design order; laboratory medians; means/population SD; standardized and raw intercept/slopes; exact logit formula; sample counts and all source/spec/code hashes; no IDs are needed inside model files. Entire fitted artifact remains GO16/private.",
+  "public_status": "Private run status includes sample aggregates and integrity metadata. Keep generated audit files in the controlled workspace.",
+  "scoring_api": "load_reference_model(path); score_reference_row(artifact, {'features': ...}). These functions validate fixed schema and immutable parameters. They cannot verify raw as-of-discharge timestamps or whether a future research row meets cohort/coverage conditions. They are not a bedside authorization.",
+  "testing": "Synthetic serialize/reload scores equal directly fitted predictions; new held-row values do not alter training parameters; A unknown rejects; missing labs use stored development medians; source/spec/code hashes and denominators enforced; CLI fitting receives an empty validation matrix and exports only a safe aggregate status."
+}

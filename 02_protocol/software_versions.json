@@ -1,0 +1,37 @@
+{
+  "version": "publication_software_manifest_v001",
+  "date_asia_taipei": "2026-11-28",
+  "go16_analysis_runtime": {
+    "platform": "Windows",
+    "python": "3.11.17",
+    "numpy": "2.4.6",
+    "pandas": "3.0.6",
+    "version_evidence": "GO16 diagnostics on 2026-11-28 observed Python3.11.17, NumPy2.4.6 and pandas3.0.6. pandas is used by upstream feature extraction; this current diagnostic does not retroactively prove every earlier dependency version.",
+    "model_learner": "project ridge logistic regression; fixed C=1, unpenalized intercept, sum loss plus L2",
+    "scikit_learn_required_for_model": false,
+    "scipy_required_for_model": false,
+    "pytorch_required_for_model": false,
+    "numerical_backend": {
+      "numpy_linalg_solve": "isolated native exit 0xC06D007F",
+      "blas_matrix_matrix_hessian": "native failure localized by trace",
+      "large_matrix_vector_and_transposed_matrix_vector": "isolated native exit 0xC06D007F reproduced by primary agent",
+      "large_direct_einsum_optimize_false": "isolated success observed by primary agent",
+      "used_small_linear_solve": "existing portable_lr._solve pivoted Gaussian elimination",
+      "used_matrix_products": "np.einsum with optimize=False; no @, np.dot, np.matmul or np.linalg in new core",
+      "used_vector_dot": "elementwise multiplication followed by np.sum",
+      "reference_row_scoring": "stdlib math.fsum and stable sigmoid",
+      "global_environment_modified": false
+    }
+  },
+  "aggregate_report_runtime": {
+    "platform": "Linux",
+    "python": "3.12.14",
+    "numpy": "2.3.5",
+    "matplotlib": "3.10.8",
+    "python_docx": "1.2.0",
+    "status": "Recorded at the historical final report build (2026-11-28).",
+    "patient_level_data_required": false
+  },
+  "privacy": "Version metadata and code are public; patient rows, private coefficients/scalers and predictions are excluded from deliverables.",
+  "original_raw_data_policy": "Read-only. Reconstructed checkpoints and outputs use separate versioned project directories."
+}

@@ -1,0 +1,12 @@
+﻿feature,block,source,unit_definition,availability_limit,CV_processing
+L,LACE,admissions.admittime/dischtime,inclusive calendar days,原dischtime可算；不改入院錨點,必要完整；折內標準化
+A,LACE,admissions ED-route chronology,0/1/unknown,非臨床急迫性金標準,未知排除，不補0
+C,LACE,prior12-calendar-month completed diagnoses,Quan flags OR +1987 disease-only score,既往出院時間僅coding可得代理；零觀測非無疾病,必要完整；不加age
+E,LACE,prior6-calendar-month completed ED transfers,overlap-merged observed count,缺獨立storetime與跨院完整前史證據,必要完整；不以admissions proxy補大
+lab_creatinine_last48,LAB3,labevents item50912,mg/dL,住院內最後48h；chart/store<=t0,每fold development中位數+缺指示
+lab_hemoglobin_last48,LAB3,labevents item51222,g/dL,住院內最後48h；chart/store<=t0,每fold development中位數+缺指示
+lab_bicarbonate_last48,LAB3,labevents item50882,mEq/L,住院內最後48h；chart/store<=t0,每fold development中位數+缺指示
+med_systemic_steroid_observed48,medication,eMAR same-event detail dose +route/pharmacy proxy,known0/1 only,明細/route獨立update未驗，醫囑預定路徑代理,僅eMAR已知子群；不插補
+lab_creatinine_last48__missing,missing_indicator,derived from qualified observed value missingness,0/1,包括未測/未觀測、晚入庫、單位等不合格原因,補值前產生；常數亦保留，折內標準化
+lab_hemoglobin_last48__missing,missing_indicator,derived from qualified observed value missingness,0/1,包括未測/未觀測、晚入庫、單位等不合格原因,補值前產生；常數亦保留，折內標準化
+lab_bicarbonate_last48__missing,missing_indicator,derived from qualified observed value missingness,0/1,包括未測/未觀測、晚入庫、單位等不合格原因,補值前產生；常數亦保留，折內標準化

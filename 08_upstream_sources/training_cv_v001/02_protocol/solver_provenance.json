@@ -1,0 +1,6 @@
+{
+  "source": "lace_baseline_v001/03_src/portable_lr.py (relative to upstream sources)",
+  "original_sha256": "d78a6972e136419e1b73b26cafac865ba9a0f424d52e17a0e5d0ac2ffbfe52e6",
+  "new_sha256": "495e44a0f5575093e8f86db8bd226fbbf588b78358f7f2c67ec22a5a7e74b33b",
+  "change": "New version only: feature-width guard10 to16 and corresponding message. Numerical objective/solver/scaling unchanged."
+}

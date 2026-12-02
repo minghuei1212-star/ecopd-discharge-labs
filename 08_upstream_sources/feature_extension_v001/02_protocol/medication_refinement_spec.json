@@ -1,0 +1,15 @@
+{
+  "revision": "medication_refinement_v002",
+  "date_asia_taipei": "2026-11-28",
+  "reason": "Initial all-zero observed medication values exposed same-row route/dose requirement inconsistent with eMAR parent/child structure. Resolve source structure before any model development.",
+  "cohort_labels_split": "Unchanged; all 4237 rows retained, main3556; no outcome-guided changes.",
+  "laboratory_and_respiratory": "Reuse completed parent outputs only after all parent output hashes and source metadata agree; do not rescan large lab/chart sources.",
+  "administration_status": "Explicit Administered, Administered in Other Location, Partial Administered, Applied, Delayed Administered are considered given only with positive finite dose_given and qualifying route; Delayed alone, Stopped, Hold Dose remain unknown.",
+  "detail_aggregation": "One same-subject eMAR event only; dose_given and route may occur in different parent/child rows; never substitute dose_due. Multiple distinct pharmacy IDs, conflicting route or complete-dose-not-given evidence keep uncertain.",
+  "route_primary": "Use unambiguous directly documented detail route. If missing, use unique exact eMAR pharmacy_id with matching subject/hadm and both pharmacy entertime and verifiedtime no later than discharge t0; intended route and missing independent update time remain explicit proxies.",
+  "sensitivity": "Keep detail-only route and status-only exposure separately; not substituted by better apparent outcome performance and not added to the 19 main feature columns.",
+  "quality": "Preserve source absence and unknown availability. Positive primary evidence may resolve a class to1, otherwise uncertain records keepNone;0 means only no qualifying observed administration with visible eMAR source.",
+  "timing": "Original final48h window and eMAR event/store<=t0. All selected positive evidence stored privately for independent timestamp review.",
+  "modeling": "No model fitting, no re-evaluation of the previously viewed holdout.",
+  "privacy": "Only aggregate/code/protocol export; event evidence and row-level features remain GO16/private."
+}
