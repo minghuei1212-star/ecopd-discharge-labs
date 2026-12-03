@@ -1,6 +1,8 @@
 # ECOPD discharge prediction study — analysis code
 
-**Candidate version `v1.0.0-rc.1`.** This repository accompanies the MIMIC-IV v3.1 study of discharge laboratory tests and 30-day same-hospital return after hospitalisation for code-defined COPD exacerbation. It contains source code, method specifications, code dictionaries and manufactured test fixtures. The original research data and derived individual records remain in the controlled analysis environment.
+**[Candidate version `v1.0.0-rc.2`](https://github.com/minghuei1212-star/ecopd-discharge-labs/releases/tag/v1.0.0-rc.2).** This repository accompanies the MIMIC-IV v3.1 study of discharge laboratory tests and 30-day return requiring admission to the same hospital after hospitalisation for code-defined COPD exacerbation. It contains source code, method specifications, code dictionaries and manufactured test fixtures. The original research data and derived individual records remain in the controlled analysis environment.
+
+This manuscript-review revision clarifies the study endpoint and model comparisons. The analysis code and specifications are identical to those in `v1.0.0-rc.1`.
 
 ## Start with the synthetic checks
 
@@ -28,6 +30,10 @@ An analyst who will use the clinical data must obtain independent authorised acc
 | Independent checks and reference fits | `05_verification/verify_publication_results.py`, `06_release/fit_reference_models.py` | Cohort, raw metadata, fitted run and frozen specifications → independent checks of predictions, draws and aggregation. Reference fits create private fitted artifacts and use the full eligible development sample for each outcome. |
 | Reporting | `06_report/` | Controlled aggregate inputs → cohort and calibration figures, descriptive tables, sensitivity contrasts and tail-count inputs to S7. |
 | S6–S8 | `12_lung_revision_v004_20261128/`, `20_lung_presubmission_20261201/` | Principal-diagnosis subgroups, grouped tail counts and sensitivity contrasts. The subgroup Brier interval resamples people with fixed out-of-fold predictions. The separate numeric-values contrast uses matched model-refit draws. |
+
+An individual can contribute several eligible index discharges. All discharges from a patient stay together during fold assignment and patient-level resampling. The recorded outcome captures a qualifying non-observation admission to the index hospital more than 0 and up to 720 hours after discharge. Observation-only encounters do not count. Admissions elsewhere are unobserved.
+
+The primary comparison adds three laboratory values and their missingness indicators to the four-component baseline. For each test, use the latest eligible numeric result in the final 48 hours of the index stay, with both the event and storage time no later than discharge. The paired Brier difference is the augmented model's score minus the baseline score on the same eligible out-of-fold discharges. A negative difference indicates lower mean squared prediction error for the augmented model.
 
 The historical training stage checks a trusted private refinement-run manifest. A newly computed run can have a different run identifier, timestamps or file digests. Exact historical reproduction requires the matching authorised snapshot and its manifest, or an independently reconciled reconstruction with its own documented provenance. An arbitrary raw MIMIC installation alone does not provide that historical manifest. Upstream command dependencies are documented in `08_upstream_sources/`.
 
@@ -94,12 +100,12 @@ python 20_lung_presubmission_20261201/phenotype_performance.py
 python 20_lung_presubmission_20261201/values_only_refit_contrast.py
 ```
 
-The scripts write to `s6_s7/` and `s8/` beneath the controlled supplementary directory. The phenotype check verifies that the diagnostic source and original out-of-fold predictions agree with the S6 audit. The two S8 contrasts retain different uncertainty procedures. The first fixes predictions during cluster resampling. The second retains the original matched refits.
+The scripts write to `s6_s7/` and `s8/` beneath the controlled supplementary directory. The phenotype check verifies that the diagnostic source and original out-of-fold predictions agree with the S6 audit. For the S8 subgroup with an explicit principal exacerbation code, use the original out-of-fold risks from the four-component baseline and the model with all three values and their missingness indicators. Hold those risks fixed while resampling patients within the subgroup. Each eligible discharge contributes one squared prediction error. The full-sample S8 values-only comparison uses matched scores from the valid patient-level model refits. It compares adding the three numeric results to the baseline with the baseline alone.
 
-## Verification of this candidate
+## Verification of the analysis code
 
 The export was checked using Python 3.12.16, NumPy 2.3.5, pandas 2.2.3 and Matplotlib 3.10.8. Fourteen isolated fabricated-data suites cover both historical and amended stages; several historical suites share test implementations. The six tagged primary-model source files match the historical code fingerprints. Using the released S6–S8 scripts, the authorised controlled rerun reproduced the original S6/S7 tables byte-for-byte and both S8 numerical analyses from the frozen predictions and refit draws. The S6 script fingerprint changed with the paths, as expected. A fresh refit from the original raw tables was outside this candidate verification.
 
 ## Source attribution and version
 
-The Charlson SQL and mapping are derived from the MIT-LCP `mimic-code` project. The original MIT notice, public source URL, pinned commit and SQL fingerprint accompany the source in `08_upstream_sources/lace_baseline_v001/01_reference/`. Consult that notice for the terms applicable to those components. This candidate introduces no project-wide software licence. The tag identifies the exact repository tree. The external repository URL, if assigned, is maintained separately.
+The Charlson SQL and mapping are derived from the MIT-LCP `mimic-code` project. The original MIT notice, public source URL, pinned commit and SQL fingerprint accompany the source in `08_upstream_sources/lace_baseline_v001/01_reference/`. Consult that notice for the terms applicable to those components. This candidate introduces no project-wide software licence. The tag identifies the exact repository tree. Use the release link at the top of this file to cite this review version.
